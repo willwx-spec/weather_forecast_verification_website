@@ -76,17 +76,29 @@ def jsonify(forecasts, observations) -> str:
 def index(state: State) -> Page:
     file_data = jsonify(state.forecasts, state.observations)
     return Page(state, [
-        Button("Forecast Manager", "forecast_manager"),
+        change_color(Header("Forecast Manager \n", 2), "white"),
+        Button("Make or Edit Forecast", "load_forecast", [Argument("day_valid", date.today().strftime("%F"))]),
+        Button("Make or Edit Observation", "load_observation", [Argument("day_obs_valid", date.today().strftime("%F"))]),
+        Button("Compare forecast to observation", "analyze_forecast", [Argument("initialize_flag", True), Argument("date", "-")]),
+        # Button("Forecast Manager", "forecast_manager"),
+        change_color(Header("Save forecast and observation data \n", 2), "white"),
+        change_color(Download("Download forecast and observation data", "weather_data.json", file_data), "white"), "\n",
+        change_color(Header("Load forecast and observation data \n", 2), "white"),
+        FileUpload("data", accept=".json"), Button("Load data", "load_data"), 
+        # change_color(Output("load_status", [""]), "white"),
+        "\n",
+        
+        change_color(Header("Resources \n", 2), "white"),
         Button("Forecasting Resources", "resources"), "\n",
-        FileUpload("data", accept=".json"), Button("Load data", "load_data"), "\n",
-        Download("Download forecast and observation data", "weather_data.json", file_data)
     ])
 
 @route
 def load_data(state: State, data: str) -> Update:
+    if not data:
+        return Update(state)
+
     wx_data = json.loads(data)
     
-
     for key in wx_data["forecasts"]:
         print("key: ", key)
         value = wx_data["forecasts"][key]
@@ -105,20 +117,12 @@ def load_data(state: State, data: str) -> Update:
 @route
 def resources(state: State) -> Page:
     return Page(state, [
-        Link("Mesoanalysis", "https://www.spc.noaa.gov/exper/mesoanalysis/"), "\n",
-        Button("Return to Home", "index")
+        change_color(Text("Current observations - "), "white"),
+        change_color(Link("Mesoanalysis", "https://www.spc.noaa.gov/exper/mesoanalysis/"), "white"), "\n",
+        change_color(Text("Forecast models - "), "white"),
+        change_color(Link("AguaceroWx", "https://aguacerowx.com/app/"), "white"), "\n",
+        Button("Go back", "index")
     ])
-
-# forecast manager landing page
-@route
-def forecast_manager(state: State) -> Page:
-    state.current_forecast = EMPTY_FORECAST
-    return Page(state, [
-        Button("Make or Edit Forecast", "load_forecast", [Argument("day_valid", date.today().strftime("%F"))]),
-        Button("Make or Edit Observation", "load_observation", [Argument("day_obs_valid", date.today().strftime("%F"))]),
-        Button("Analyze a Forecast", "analyze_forecast", [Argument("initialize_flag", True), Argument("date", "-")]),
-        Button("Return to Home", "index"),
-        ])
 
 # begin forecast editor
 @route
@@ -138,8 +142,7 @@ def forecast_editor(state: State, date: str) -> Page:
         Text("\n rainy: ", style_color="white"), CheckBox("rainy", state.current_forecast.is_rainy),
         "\n", Button("Save Forecast", "save_forecast"),
         change_color(Output("save_status", [""]), "white"),
-        "\n", Button("Go back", "forecast_manager"),
-        Button("Return to Home", "index")
+        "\n", Button("Go back", "index"),
         ])
 
 @route
@@ -199,8 +202,7 @@ def observation_editor(state: State, date: str) -> Page:
         Text("\n Was it rainy: ", style_color="white"), CheckBox("was_rainy", state.current_observation.was_rainy),
         "\n", Button("Save Observation", "save_observation"),
         change_color(Output("obs_save_status", [""]), "white"),
-        "\n", Button("Go back", "forecast_manager"),
-        Button("Return to Home", "index")
+        "\n", Button("Go back", "index"),
         ])
 
 @route
@@ -322,8 +324,7 @@ def analyze_forecast(state: State, initialize_flag: bool, date: str) -> Page:
             change_width(Div(Text(observed.is_rainy, style_color="white"), style_padding="5px", style_background_color="#222D33"), "150px"),
             change_width(Div(Text(difference.is_rainy, style_color="white"), style_padding="5px", style_background_color="#222D33"), "150px"),
         ),
-        Button("Go back", "forecast_manager"), "\n",
-        Button("Return to home", "index")
+        Button("Go back", "index"), "\n",
     ])
 
 @route
