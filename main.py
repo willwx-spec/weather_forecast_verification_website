@@ -12,8 +12,8 @@ set_site_information(
     author="William Dorsch",
     description="Information about CS1 final project website",
     sources="drafter documentation",
-    planning=["CS!_final_project_BRAINSTORMING.docx","CS1_final_project_DESIGN.docx"],
-    links="https://github.com/willwx-spec/weather_forecast_verification_website"
+    planning=["CS!_final_project_BRAINSTORMING.docx","CS1_final_project_DESIGN.docx","CS1_final_project_TESTING.docx","CS1_final_project_UPDATE.docx"],
+    links=["https://github.com/willwx-spec/weather_forecast_verification_website", "https://drive.google.com/file/d/1lRQXEmGY4zvwX2MgOrjwnTcSJtFaY95t/view?usp=drive_link"]
 )
 hide_debug_information()
 set_website_framed(False)
